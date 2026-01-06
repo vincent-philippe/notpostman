@@ -14,11 +14,13 @@ then
 
 		It's just a simple wrapper of wget.
 
-		SYNTAX :
+		{Configuration}
 
-		Export the origin of the api such as :
+		Export the origin of the api such as (no trailing slash):
 
 		export ORIGIN=http://my.api.local
+		
+		{Syntax}
 
 		sh notpostman.sh [option] [endpoint] [extra_wget_options]
 		
@@ -39,7 +41,7 @@ then
 
 		{Example}
 
-		bash notpostman.sh --method=POST /requests '--header="Content-type: application/json"'
+		bash notpostman.sh --method=POST /requests '--header=\"Content-type: application/json\"'
 
 		
 	"
