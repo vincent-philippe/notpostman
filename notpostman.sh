@@ -2,7 +2,7 @@
 api_origin=${ORIGIN:-https://jsonplaceholder.typicode.com/todos/1}
 
 ####################{/HELP PART/}##################
-if [[ $1 =~ "--help" ]]
+if [[ $1 == "--help" ]]
 then
 	# when no args are provided or ?, then, display this help
 	echo " 
@@ -51,7 +51,7 @@ do
 	then # it's an option
 	        arg_name=${BASH_REMATCH[1]}
         	arg_value=${BASH_REMATCH[2]}
-		if $arg_name = "method" || $arg_name = "verb"
+		if [[ $arg_name == "method" || $arg_name == "verb" ]]
 		then
 			api_method=$arg_value
 		fi
@@ -87,7 +87,6 @@ do
 		nb_arg=$nb_arg+1
 	fi
 done
-
 ##################{\LOOP ARGUMENTS\}#############
 
 ##################{\CUSTOM BEHAVIOUR\}###########
