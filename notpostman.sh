@@ -22,15 +22,26 @@ then
 
 		sh notpostman.sh [option] [endpoint] [extra_wget_options]
 		
-		Endpoint : 
+		[option]
 
-		This might be any endpoint which should be call through the API
-
-
-		Options :
 		- \"--verb|method=XXX\" : Use the http verb XXX
 		- \"--body=body\" : The file which might contain the body, default is 
 		to use the body file provided along this program
+
+		[endpoint] 
+
+                This might be any endpoint which should be call through the API
+		
+		[extra_get_options]
+
+		You can pass any option there. Note that it should just be quoted if 
+		it already contain quotes.
+
+		{Example}
+
+		bash notpostman.sh --method=POST /requests '--header="Content-type: application/json"'
+
+		
 	"
 	exit
 fi
@@ -65,8 +76,9 @@ done
 ##################{/LOOP ARGUMENTS/}#############
 # matching arguments now
 nb_arg=0
-
+wget_extra_args=()
 api_ressource="/"
+
 for arg in "$@"
 do
 	if [[ $arg =~ $argument_regex ]]
@@ -80,29 +92,39 @@ do
 				api_ressource="/${api_ressource}"
 			fi
 		fi
-		if [[ $nb_arg > 0 ]]
-		then # remaining args are for wget for now, with no special handling
-			wget_extra_args="${extra_extra_args} ${BASH_REMATCH[1]}"
-		fi
+		nb_arg=$nb_arg+1
+	elif [[ $nb_arg > 0 ]]
+	then # remaining args are for wget for now, with no special handling
+		wget_extra_args+=$arg
 		nb_arg=$nb_arg+1
 	fi
 done
+
 ##################{\LOOP ARGUMENTS\}#############
 
 ##################{\CUSTOM BEHAVIOUR\}###########
 is_http_regex="^http://"
 if [[ $api_origin =~ $is_http_regex ]]
 then
-	wget_extra_args="${wget_extra_args} --no-check-certificate"
+	wget_extra_args+=("--no-check-certificate")
 fi
 ##################{/CUSTOM BEHAVIOUR/}###########
 
+wget_cmd="wget $api_origin$api_ressource \
+        --method=$api_method \
+        -O response \
+        --body-file=$api_bodyfile \
+        --no-verbose \
+        --server-response \
+        ${wget_extra_args[@]}"
+echo $wget_cmd
 wget $api_origin$api_ressource \
 	--method=$api_method \
 	-O response \
 	--body-file=$api_bodyfile \
 	--no-verbose \
-	${wget_extra_args} \
+	--server-response \
+	${wget_extra_args[@]}
 
 #################{/INTERPRETING FILE/}###########
 mime_type=$(file response --mime-type)
@@ -114,9 +136,11 @@ echo "
 
 "
 
-
 plain_regex="application/javascript|text/plain"
-if [[ $mime_type =~ "application/json" ]]
+if [[ -z $(cat response) ]]
+then	
+	echo "RESPONSE WAS EMPTY"
+elif [[ $mime_type =~ "application/json" ]]
 then
 	# parse json
 	cat response | jq
@@ -125,7 +149,14 @@ then
 	echo $(cat response) > response.html
 	cat response.html
 	# open response.html could be used to display in browser
+else
+	cat response
 fi
+
 #################{\INTERPRETING FILE\}########### 
 
+echo "
 
+
+
+"
