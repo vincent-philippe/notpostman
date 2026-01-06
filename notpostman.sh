@@ -36,12 +36,10 @@ then
 		
 		[extra_get_options]
 
-		You can pass any option there. Note that it should just be quoted if 
-		it already contain quotes.
+		You can pass any extra options which might be forwarded directly to wget.
 
 		{Example}
-
-		bash notpostman.sh --method=POST /requests '--header=\"Content-type: application/json\"'
+		bash notpostman.sh --method=POST /requests --header=\"Content-type: application/json\"
 
 		
 	"
@@ -97,7 +95,7 @@ do
 		nb_arg=$nb_arg+1
 	elif [[ $nb_arg > 0 ]]
 	then # remaining args are for wget for now, with no special handling
-		wget_extra_args+=$arg
+		wget_extra_args+=("$arg")
 		nb_arg=$nb_arg+1
 	fi
 done
@@ -112,21 +110,13 @@ then
 fi
 ##################{/CUSTOM BEHAVIOUR/}###########
 
-wget_cmd="wget $api_origin$api_ressource \
-        --method=$api_method \
-        -O response \
-        --body-file=$api_bodyfile \
-        --no-verbose \
-        --server-response \
-        ${wget_extra_args[@]}"
-echo $wget_cmd
 wget $api_origin$api_ressource \
 	--method=$api_method \
 	-O response \
 	--body-file=$api_bodyfile \
 	--no-verbose \
 	--server-response \
-	${wget_extra_args[@]}
+	"${wget_extra_args[@]}"
 
 #################{/INTERPRETING FILE/}###########
 mime_type=$(file response --mime-type)
